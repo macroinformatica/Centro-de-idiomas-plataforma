@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* Colores y tipografía del sistema. Úsalos como: bg-menta, text-pino, bg-verde... */
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --color-pino: #17423a;      /* texto principal */
+  --color-pino-suave: #4f6b64;/* texto secundario */
+  --color-verde: #1e9e6a;     /* botones y acentos */
+  --color-verde-oscuro: #157a51;
+  --color-menta: #e6f6ef;     /* fondos suaves */
+  --color-niebla: #f4f8f6;    /* fondo de la app */
+  --color-borde: #d5e5dd;
+  --color-error: #c8463d;
+}
+
+body {
+  @apply bg-niebla text-pino antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-verde;
+}
+
+@keyframes saludo {
+  0%   { opacity: 0; transform: translateY(12px); }
+  12%  { opacity: 1; transform: translateY(0); }
+  88%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+
+.animar-saludo {
+  animation: saludo 2.6s ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animar-saludo { animation: none; }
+}

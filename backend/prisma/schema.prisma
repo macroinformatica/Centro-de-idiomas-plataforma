@@ -1,0 +1,541 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model ajustes {
+  idAjuste  Int     @id @default(autoincrement())
+  nombre    String  @db.VarChar(60)
+  direccion String
+  telefono  String  @db.VarChar(15)
+  ruc       String  @db.VarChar(11)
+  correo    String? @db.VarChar(91)
+  logo      String?
+}
+
+model asistencias {
+  idAsistencia        Int                   @id @default(autoincrement())
+  idGrupo             Int
+  nroModulo           Int
+  observacion         String?               @db.VarChar(250)
+  fecha               DateTime              @db.Date
+  grupos              grupos                @relation(fields: [idGrupo], references: [idGrupo], onDelete: NoAction, onUpdate: NoAction, map: "asistencias_ibfk_1")
+  detalle_asistencias detalle_asistencias[]
+
+  @@index([idGrupo], map: "idGrupo")
+}
+
+model comprobantes {
+  idComprobante        Int         @id @default(autoincrement())
+  idMatricula          Int?
+  idPago               Int?
+  tipoDoc              String?     @db.VarChar(4)
+  tipoOperacion        String?     @db.VarChar(4)
+  serieComprobante     String?     @db.VarChar(4)
+  numComprobante       Int?
+  fechaHora            DateTime?   @db.DateTime(0)
+  tipoPago             String?     @db.VarChar(50)
+  monedaPago           String?     @db.VarChar(50)
+  igv                  Decimal?    @db.Decimal(18, 2)
+  totalComprobante     Decimal?    @db.Decimal(18, 2)
+  descuentoComprobante Decimal?    @db.Decimal(18, 2)
+  sunat_estado         String?     @db.VarChar(255)
+  sunat_descripcion    String?     @db.VarChar(255)
+  sunat_cdr            String?     @db.VarChar(255)
+  sunat_xml            String?     @db.VarChar(255)
+  sunat_pdf            String?     @db.VarChar(255)
+  doc_relacionado      String?     @db.VarChar(255)
+  matriculas           matriculas? @relation(fields: [idMatricula], references: [idMatricula], onDelete: NoAction, onUpdate: NoAction, map: "comprobantes_ibfk_1")
+  pagos                pagos?      @relation(fields: [idPago], references: [idPago], onDelete: NoAction, onUpdate: NoAction, map: "comprobantes_ibfk_2")
+
+  @@index([idMatricula], map: "idMatricula")
+  @@index([idPago], map: "idPago")
+}
+
+model concepto_creditos {
+  idConceptoCredito Int       @id @default(autoincrement())
+  valorUnidad       Decimal   @db.Decimal(18, 2)
+  cantidad          Int
+  porcenDescuento   Int
+  valorDescontado   Decimal   @db.Decimal(18, 2)
+  valorTotal        Decimal   @db.Decimal(18, 2)
+  idProducto        Int
+  idCredito         Int
+  productos         productos @relation(fields: [idProducto], references: [idProducto], onDelete: NoAction, onUpdate: NoAction, map: "concepto_creditos_ibfk_2")
+  creditos          creditos  @relation(fields: [idCredito], references: [idCredito], onDelete: NoAction, onUpdate: NoAction, map: "concepto_creditos_ibfk_3")
+
+  @@index([idCredito], map: "idCredito")
+  @@index([idProducto], map: "idProducto")
+}
+
+model creditos {
+  idCredito              Int                      @id @default(autoincrement())
+  fechaCre               DateTime                 @db.Date
+  valorCre               Decimal                  @db.Decimal(18, 2)
+  pagoAnticipado         Decimal                  @db.Decimal(18, 2)
+  fechaPrimCuota         DateTime                 @db.Date
+  periodoCuotas          String                   @db.VarChar(45)
+  nroCuotas              Int
+  observacionesCre       String?                  @db.Text
+  idMatricula            Int
+  concepto_creditos      concepto_creditos[]
+  matriculas             matriculas               @relation(fields: [idMatricula], references: [idMatricula], onDelete: NoAction, onUpdate: NoAction, map: "creditos_ibfk_1")
+  cuotas_a_pagar         cuotas_a_pagar[]
+  observaciones_creditos observaciones_creditos[]
+  pagos                  pagos[]
+
+  @@index([idMatricula], map: "idMatricula")
+}
+
+model cuotas_a_pagar {
+  idCuotaAPagar Int      @id @default(autoincrement())
+  fechAPagar    DateTime @db.Date
+  montoAPagar   Decimal  @db.Decimal(18, 2)
+  idCredito     Int
+  creditos      creditos @relation(fields: [idCredito], references: [idCredito], onDelete: NoAction, onUpdate: NoAction, map: "cuotas_a_pagar_ibfk_1")
+
+  @@index([idCredito], map: "idCredito")
+}
+
+model cursos {
+  idCurso    Int          @id @default(autoincrement())
+  nomCur     String       @unique(map: "nomCur") @db.VarChar(250)
+  estadoCur  String       @db.VarChar(45)
+  grupos     grupos[]
+  matriculas matriculas[]
+}
+
+model detalle_asistencias {
+  idDetalleAsistencia Int         @id @default(autoincrement())
+  idEstudiante        Int
+  estado              String      @db.VarChar(40)
+  observacion         String?     @db.VarChar(250)
+  idAsistencia        Int
+  estudiantes         estudiantes @relation(fields: [idEstudiante], references: [idEstudiante], onDelete: NoAction, onUpdate: NoAction, map: "detalle_asistencias_ibfk_1")
+  asistencias         asistencias @relation(fields: [idAsistencia], references: [idAsistencia], onDelete: NoAction, onUpdate: NoAction, map: "detalle_asistencias_ibfk_2")
+
+  @@index([idAsistencia], map: "idAsistencia")
+  @@index([idEstudiante], map: "idEstudiante")
+}
+
+model docentes {
+  idDocente Int      @id @default(autoincrement())
+  nroDoc    String   @unique(map: "nroDoc") @db.VarChar(15)
+  nomDoc    String
+  telDoc    String?  @db.VarChar(15)
+  dirDoc    String?  @db.VarChar(80)
+  espDoc    String?  @db.VarChar(80)
+  email     String?
+  password  String
+  grupos    grupos[]
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model empresas {
+  idEmpresa Int
+  nomEmp    String  @db.VarChar(255)
+  dirEmp    String  @db.VarChar(255)
+  telEmp    String  @db.VarChar(25)
+  rucEmp    String? @db.VarChar(13)
+  emaEmp    String?
+  logEmp    String? @db.VarChar(255)
+
+  @@ignore
+}
+
+model entrega_tareas {
+  idEntregaTarea       Int                 @id @default(autoincrement())
+  fechaEntrega         DateTime            @db.DateTime(0)
+  comentarioEstudiante String              @db.VarChar(250)
+  archivoEntega        String              @db.VarChar(250)
+  fechaRevision        DateTime?           @db.DateTime(0)
+  nota                 Decimal?            @db.Decimal(18, 1)
+  comentarioDocente    String?             @db.VarChar(250)
+  idRecurso            Int
+  idEstudiante         Int
+  tarde                Boolean             @default(false)
+  notaBase             Decimal?            @db.Decimal(18, 1)
+  devuelta             Boolean             @default(false)
+  fechaDevolucion      DateTime?           @db.DateTime(0)
+  audioDocente         String?             @db.VarChar(250)
+  entrega_criterios    entrega_criterios[]
+  recursos             recursos            @relation(fields: [idRecurso], references: [idRecurso], onDelete: NoAction, onUpdate: NoAction, map: "entrega_tareas_ibfk_1")
+  estudiantes          estudiantes         @relation(fields: [idEstudiante], references: [idEstudiante], onDelete: NoAction, onUpdate: NoAction, map: "entrega_tareas_ibfk_2")
+
+  @@index([idEstudiante], map: "idEstudiante")
+  @@index([idRecurso], map: "idRecurso")
+}
+
+model estudiantes {
+  idEstudiante             Int                        @id @default(autoincrement())
+  tipoDoc                  String                     @db.VarChar(1)
+  nroDoc                   String                     @unique(map: "nroDoc") @db.VarChar(15)
+  nomEst                   String
+  telEst                   String?                    @db.VarChar(15)
+  dirEst                   String?                    @db.VarChar(80)
+  generoEst                String?                    @db.VarChar(45)
+  fotoEst                  String?                    @db.VarChar(250)
+  f_nacimiento             DateTime?                  @db.Date
+  email                    String?
+  password                 String
+  fecCre                   DateTime                   @db.DateTime(0)
+  detalle_asistencias      detalle_asistencias[]
+  entrega_tareas           entrega_tareas[]
+  estudiante_cuestionarios estudiante_cuestionarios[]
+  matriculas               matriculas[]
+}
+
+model formas_pago {
+  idFormaPago Int     @id @default(autoincrement())
+  nombreFP    String  @unique(map: "nombreFP") @db.VarChar(60)
+  pagos       pagos[]
+}
+
+model grupos {
+  idGrupo         Int           @id @default(autoincrement())
+  nombreGrupo     String        @db.VarChar(60)
+  idCurso         Int
+  idDocente       Int
+  fechCreacionGru DateTime      @default(now()) @db.DateTime(0)
+  asistencias     asistencias[]
+  cursos          cursos        @relation(fields: [idCurso], references: [idCurso], onDelete: NoAction, onUpdate: NoAction, map: "grupos_ibfk_1")
+  docentes        docentes      @relation(fields: [idDocente], references: [idDocente], onDelete: NoAction, onUpdate: NoAction, map: "grupos_ibfk_2")
+  lecciones       lecciones[]
+  materiales      materiales[]
+  modulos         modulos[]
+
+  @@unique([nombreGrupo, idCurso, idDocente], map: "nombreGrupo")
+  @@index([idCurso], map: "idCurso")
+  @@index([idDocente], map: "idDocente")
+}
+
+model lecciones {
+  idLeccion     Int             @id @default(autoincrement())
+  nombreLeccion String          @db.VarChar(91)
+  nroModulo     Int
+  idGrupo       Int?
+  tipo          String          @default("TAREA") @db.VarChar(80)
+  cuestionarios cuestionarios[]
+  grupos        grupos?         @relation(fields: [idGrupo], references: [idGrupo], onDelete: NoAction, onUpdate: NoAction, map: "lecciones_ibfk_1")
+  recursos      recursos[]
+
+  @@index([idGrupo], map: "idGrupo")
+}
+
+model matriculas {
+  idMatricula  Int            @id @default(autoincrement())
+  idCurso      Int
+  idEstudiante Int
+  fecMat       DateTime       @db.DateTime(0)
+  id           Int
+  comprobantes comprobantes[]
+  creditos     creditos[]
+  cursos       cursos         @relation(fields: [idCurso], references: [idCurso], onDelete: NoAction, onUpdate: NoAction, map: "matriculas_ibfk_1")
+  estudiantes  estudiantes    @relation(fields: [idEstudiante], references: [idEstudiante], onDelete: NoAction, onUpdate: NoAction, map: "matriculas_ibfk_2")
+  users        users          @relation(fields: [id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "matriculas_ibfk_3")
+  modulos      modulos[]
+
+  @@index([id], map: "id")
+  @@index([idCurso], map: "idCurso")
+  @@index([idEstudiante], map: "idEstudiante")
+}
+
+model modulos {
+  idModulo         Int        @id @default(autoincrement())
+  nroModulo        Int
+  idMatricula      Int
+  nota1            String?    @db.VarChar(80)
+  nota2            String?    @db.VarChar(80)
+  nota3            String?    @db.VarChar(80)
+  notaExamen       Decimal?   @db.Decimal(18, 2)
+  notaRecuperacion Decimal?   @db.Decimal(18, 2)
+  idGrupo          Int
+  matriculas       matriculas @relation(fields: [idMatricula], references: [idMatricula], onDelete: NoAction, onUpdate: NoAction, map: "modulos_ibfk_1")
+  grupos           grupos     @relation(fields: [idGrupo], references: [idGrupo], onDelete: NoAction, onUpdate: NoAction, map: "modulos_ibfk_2")
+
+  @@index([idGrupo], map: "idGrupo")
+  @@index([idMatricula], map: "idMatricula")
+}
+
+model observaciones_creditos {
+  idObservacion Int      @id @default(autoincrement())
+  fechaObs      DateTime @db.Date
+  detalleObs    String   @db.Text
+  idCredito     Int
+  id            Int
+  users         users    @relation(fields: [id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "observaciones_creditos_ibfk_1")
+  creditos      creditos @relation(fields: [idCredito], references: [idCredito], onDelete: NoAction, onUpdate: NoAction, map: "observaciones_creditos_ibfk_2")
+
+  @@index([id], map: "id")
+  @@index([idCredito], map: "idCredito")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model pagos {
+  idPago       Int            @id @default(autoincrement())
+  fechaPago    DateTime       @db.Date
+  fechaAsiento DateTime       @db.Date
+  detallePago  String?        @db.Text
+  valorPago    Decimal        @db.Decimal(18, 2)
+  estado       Int            @default(1)
+  idFormaPago  Int
+  idCredito    Int
+  comprobantes comprobantes[]
+  creditos     creditos       @relation(fields: [idCredito], references: [idCredito], onDelete: NoAction, onUpdate: NoAction, map: "pagos_ibfk_1")
+  formas_pago  formas_pago    @relation(fields: [idFormaPago], references: [idFormaPago], onDelete: NoAction, onUpdate: NoAction, map: "pagos_ibfk_2")
+
+  @@index([idCredito], map: "idCredito")
+  @@index([idFormaPago], map: "idFormaPago")
+}
+
+model productos {
+  idProducto        Int                 @id @default(autoincrement())
+  nombreProducto    String              @unique(map: "nombreProducto")
+  precio            Decimal             @db.Decimal(18, 2)
+  concepto_creditos concepto_creditos[]
+}
+
+model recursos {
+  idRecurso         Int                 @id @default(autoincrement())
+  titulo            String              @db.VarChar(91)
+  descripcion       String?             @db.VarChar(250)
+  fechaInicio       DateTime?           @db.Date
+  horaInicio        DateTime?           @db.Time(0)
+  fechaFin          DateTime?           @db.Date
+  horaFin           DateTime?           @db.Time(0)
+  fechaCreacion     DateTime            @default(now()) @db.DateTime(0)
+  tipo              String              @db.VarChar(80)
+  archivo           String?             @db.VarChar(250)
+  idLeccion         Int
+  respuesta         String              @default("ARCHIVO") @db.VarChar(20)
+  diasTarde         Int                 @default(0)
+  descuentoTarde    Decimal             @default(0.0) @db.Decimal(4, 1)
+  entrega_tareas    entrega_tareas[]
+  lecciones         lecciones           @relation(fields: [idLeccion], references: [idLeccion], onDelete: NoAction, onUpdate: NoAction, map: "recursos_ibfk_1")
+  rubrica_criterios rubrica_criterios[]
+
+  @@index([idLeccion], map: "idLeccion")
+}
+
+model series_doc {
+  idSerieDoc Int        @id @default(autoincrement())
+  idTipoDoc  String?    @db.VarChar(2)
+  nombre     String?    @db.VarChar(5)
+  users_id   Int?
+  tipos_doc  tipos_doc? @relation(fields: [idTipoDoc], references: [idTipoDoc], onDelete: NoAction, onUpdate: NoAction, map: "series_doc_ibfk_1")
+  users      users?     @relation(fields: [users_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "series_doc_ibfk_2")
+
+  @@index([idTipoDoc], map: "idTipoDoc")
+  @@index([users_id], map: "users_id")
+}
+
+model tipos_descuento {
+  idTipoDescuento Int    @id @default(autoincrement())
+  nombreTP        String @unique(map: "nombreTP") @db.VarChar(60)
+  valorPorcentaje Int
+}
+
+model tipos_doc {
+  idTipoDoc  String       @id @db.VarChar(2)
+  nombre     String?      @db.VarChar(24)
+  series_doc series_doc[]
+}
+
+model users {
+  id                     Int                      @id @default(autoincrement())
+  nroDoc                 String                   @unique(map: "nroDoc") @db.VarChar(15)
+  name                   String
+  telUse                 String?                  @db.VarChar(15)
+  estUse                 String?                  @db.VarChar(25)
+  tipUse                 String                   @db.VarChar(45)
+  email                  String                   @unique(map: "users_email_unique")
+  email_verified_at      DateTime?                @db.Timestamp(0)
+  password               String
+  remember_token         String?                  @db.VarChar(100)
+  created_at             DateTime?                @db.Timestamp(0)
+  updated_at             DateTime?                @db.Timestamp(0)
+  matriculas             matriculas[]
+  observaciones_creditos observaciones_creditos[]
+  series_doc             series_doc[]
+}
+
+model cuestionario_preguntas {
+  idPregunta                       Int                                @id @default(autoincrement())
+  preguntaEnunciadoTD              String                             @db.Text
+  tipoPreg                         String                             @db.VarChar(50)
+  fechaCreacion                    DateTime                           @default(now()) @db.DateTime(0)
+  puntajeTD                        Int                                @default(1)
+  idCuestionario                   Int
+  cuestionarios                    cuestionarios                      @relation(fields: [idCuestionario], references: [idCuestionario], onDelete: Cascade, onUpdate: NoAction, map: "cuestionario_preguntas_ibfk_1")
+  estudiante_respuestacuestionario estudiante_respuestacuestionario[]
+  pregunta_respuestas              pregunta_respuestas[]
+
+  @@index([idCuestionario], map: "idCuestionario")
+}
+
+model cuestionarios {
+  idCuestionario           Int                        @id @default(autoincrement())
+  titulo                   String                     @db.VarChar(100)
+  descripcion              String?                    @db.VarChar(250)
+  fechaCreacion            DateTime                   @default(now()) @db.DateTime(0)
+  tipo                     String                     @db.VarChar(80)
+  idLeccion                Int
+  restringir_fecha         Boolean                    @default(false)
+  fechaInicio              DateTime?                  @db.Date
+  horaInicio               DateTime?                  @db.Time(0)
+  fechaFin                 DateTime?                  @db.Date
+  horaFin                  DateTime?                  @db.Time(0)
+  timeDisponible           Int                        @default(30)
+  intentoDisponible        Int                        @default(1)
+  preguntaPagina           Int                        @default(5)
+  revisarPreguntas         Boolean                    @default(false)
+  verResultados            Boolean                    @default(false)
+  preguntasAleatoria       Boolean                    @default(false)
+  cuestionario_preguntas   cuestionario_preguntas[]
+  lecciones                lecciones                  @relation(fields: [idLeccion], references: [idLeccion], onDelete: NoAction, onUpdate: NoAction, map: "cuestionarios_ibfk_1")
+  estudiante_cuestionarios estudiante_cuestionarios[]
+
+  @@index([idLeccion], map: "idLeccion")
+}
+
+model estudiante_cuestionarios {
+  idEstCuestionario                Int                                @id @default(autoincrement())
+  idEstudiante                     Int
+  idCuestionario                   Int
+  fechaCreacion                    DateTime                           @db.DateTime(0)
+  nota                             Decimal?                           @db.Decimal(18, 2)
+  comentario                       String?                            @db.VarChar(250)
+  fechaEntrega                     DateTime?                          @db.DateTime(0)
+  estudiantes                      estudiantes                        @relation(fields: [idEstudiante], references: [idEstudiante], onDelete: NoAction, onUpdate: NoAction, map: "estudiante_cuestionarios_ibfk_1")
+  cuestionarios                    cuestionarios                      @relation(fields: [idCuestionario], references: [idCuestionario], onDelete: NoAction, onUpdate: NoAction, map: "estudiante_cuestionarios_ibfk_2")
+  estudiante_respuestacuestionario estudiante_respuestacuestionario[]
+
+  @@index([idCuestionario], map: "idCuestionario")
+  @@index([idEstudiante], map: "idEstudiante")
+}
+
+model estudiante_respuestacuestionario {
+  idRespCuestionario       Int                      @id @default(autoincrement())
+  fechaCreacion            DateTime                 @default(now()) @db.DateTime(0)
+  idEstCuestionario        Int
+  idPregunta               Int
+  idRespuesta              Int
+  estudiante_cuestionarios estudiante_cuestionarios @relation(fields: [idEstCuestionario], references: [idEstCuestionario], onDelete: Cascade, onUpdate: NoAction, map: "estudiante_respuestacuestionario_ibfk_1")
+  cuestionario_preguntas   cuestionario_preguntas   @relation(fields: [idPregunta], references: [idPregunta], onDelete: NoAction, onUpdate: NoAction, map: "estudiante_respuestacuestionario_ibfk_2")
+  pregunta_respuestas      pregunta_respuestas      @relation(fields: [idRespuesta], references: [idRespuesta], onDelete: NoAction, onUpdate: NoAction, map: "estudiante_respuestacuestionario_ibfk_3")
+
+  @@index([idEstCuestionario], map: "idEstCuestionario")
+  @@index([idPregunta], map: "idPregunta")
+  @@index([idRespuesta], map: "idRespuesta")
+}
+
+model pregunta_respuestas {
+  idRespuesta                      Int                                @id @default(autoincrement())
+  enumerarTD                       Int
+  opcionRespTD                     String                             @db.VarChar(250)
+  fechaCreacion                    DateTime                           @default(now()) @db.DateTime(0)
+  respuestaTD                      Boolean                            @default(false)
+  idPregunta                       Int
+  estudiante_respuestacuestionario estudiante_respuestacuestionario[]
+  cuestionario_preguntas           cuestionario_preguntas             @relation(fields: [idPregunta], references: [idPregunta], onDelete: Cascade, onUpdate: NoAction, map: "pregunta_respuestas_ibfk_1")
+
+  @@index([idPregunta], map: "idPregunta")
+}
+
+model actividad {
+  idActividad Int      @id @default(autoincrement())
+  fecha       DateTime @db.DateTime(0)
+  rol         String   @db.VarChar(20)
+  idUsuario   Int?
+  nombre      String
+  accion      String   @db.VarChar(120)
+  detalle     String?  @db.VarChar(500)
+  ruta        String
+  ip          String?  @db.VarChar(45)
+
+  @@index([fecha], map: "fecha")
+  @@index([rol, idUsuario], map: "usuario")
+}
+
+model cuentas_seguridad {
+  rol              String    @db.VarChar(20)
+  idUsuario        Int
+  debeCambiarClave Boolean   @default(false)
+  intentosFallidos Int       @default(0)
+  bloqueadoHasta   DateTime? @db.DateTime(0)
+  ultimoIngreso    DateTime? @db.DateTime(0)
+  claveCambiada    DateTime? @db.DateTime(0)
+
+  @@id([rol, idUsuario])
+}
+
+model recuperar_claves {
+  idRecuperar Int       @id @default(autoincrement())
+  rol         String    @db.VarChar(20)
+  idUsuario   Int
+  tokenHash   String    @unique(map: "tokenHash") @db.Char(64)
+  creado      DateTime  @db.DateTime(0)
+  expira      DateTime  @db.DateTime(0)
+  usado       DateTime? @db.DateTime(0)
+  creadoPor   Int?
+
+  @@index([rol, idUsuario], map: "cuenta")
+}
+
+model materiales {
+  idMaterial    Int      @id @default(autoincrement())
+  idGrupo       Int
+  nroModulo     Int
+  titulo        String   @db.VarChar(120)
+  descripcion   String?  @db.VarChar(250)
+  tipo          String   @db.VarChar(20)
+  archivo       String?  @db.VarChar(250)
+  peso          Int?
+  enlace        String?  @db.VarChar(500)
+  visible       Boolean  @default(true)
+  fechaCreacion DateTime @db.DateTime(0)
+  grupos        grupos   @relation(fields: [idGrupo], references: [idGrupo], onDelete: NoAction, onUpdate: NoAction, map: "materiales_grupo")
+
+  @@index([idGrupo, nroModulo], map: "grupo_modulo")
+}
+
+model entrega_criterios {
+  idEntregaTarea    Int
+  idCriterio        Int
+  puntos            Decimal           @db.Decimal(4, 1)
+  rubrica_criterios rubrica_criterios @relation(fields: [idCriterio], references: [idCriterio], onDelete: Cascade, onUpdate: NoAction, map: "entrega_criterio_criterio")
+  entrega_tareas    entrega_tareas    @relation(fields: [idEntregaTarea], references: [idEntregaTarea], onDelete: Cascade, onUpdate: NoAction, map: "entrega_criterio_entrega")
+
+  @@id([idEntregaTarea, idCriterio])
+  @@index([idCriterio], map: "idCriterio")
+}
+
+model notificaciones {
+  idNotificacion Int      @id @default(autoincrement())
+  rol            String   @db.VarChar(20)
+  idUsuario      Int
+  titulo         String   @db.VarChar(150)
+  mensaje        String?  @db.VarChar(300)
+  enlace         String?
+  leida          Boolean  @default(false)
+  fecha          DateTime @db.DateTime(0)
+
+  @@index([rol, idUsuario, leida], map: "destinatario")
+}
+
+model rubrica_criterios {
+  idCriterio        Int                 @id @default(autoincrement())
+  idRecurso         Int
+  nombre            String              @db.VarChar(80)
+  descripcion       String?             @db.VarChar(250)
+  puntaje           Decimal             @db.Decimal(4, 1)
+  orden             Int                 @default(0)
+  entrega_criterios entrega_criterios[]
+  recursos          recursos            @relation(fields: [idRecurso], references: [idRecurso], onDelete: Cascade, onUpdate: NoAction, map: "rubrica_recurso")
+
+  @@index([idRecurso], map: "idRecurso")
+}
