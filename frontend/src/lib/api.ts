@@ -4,10 +4,29 @@ import axios from 'axios'
 export const api = axios.create({ baseURL: '/api' })
 
 const CLAVE_TOKEN = 'idiomas.token'
+const CLAVE_RECORDAR = 'idiomas.recordar'
+
+// "Recordarme": si está marcado, la sesión queda guardada aunque cierres el navegador;
+// si no, se borra al cerrarlo.
+export function sesionRecordada(): boolean {
+  try {
+    return localStorage.getItem(CLAVE_RECORDAR) !== 'no'
+  } catch {
+    return true
+  }
+}
+
+export function recordarSesion(si: boolean) {
+  try {
+    localStorage.setItem(CLAVE_RECORDAR, si ? 'si' : 'no')
+  } catch {
+    /* sin almacenamiento: no pasa nada */
+  }
+}
 
 export function leerToken(): string | null {
   try {
-    return localStorage.getItem(CLAVE_TOKEN)
+    return localStorage.getItem(CLAVE_TOKEN) ?? sessionStorage.getItem(CLAVE_TOKEN)
   } catch {
     return null
   }
@@ -15,8 +34,9 @@ export function leerToken(): string | null {
 
 export function guardarToken(token: string | null) {
   try {
-    if (token) localStorage.setItem(CLAVE_TOKEN, token)
-    else localStorage.removeItem(CLAVE_TOKEN)
+    localStorage.removeItem(CLAVE_TOKEN)
+    sessionStorage.removeItem(CLAVE_TOKEN)
+    if (token) (sesionRecordada() ? localStorage : sessionStorage).setItem(CLAVE_TOKEN, token)
   } catch {
     /* si el navegador bloquea el almacenamiento, la sesión dura hasta recargar */
   }
